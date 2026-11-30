@@ -1,0 +1,16 @@
+# KiranaVani backend runtime dependencies
+fastapi==0.162.5
+uvicorn[standard]==0.54.0
+SQLAlchemy==2.0.58
+alembic==1.20.1
+pydantic==2.14.4
+pydantic-settings==2.15.0
+httpx==0.29.0
+python-multipart==0.0.32
+
+# Tests and acceptance tooling
+pytest==9.2.0
+
+# Pitch deck generation (scripts/build_deck.py)
+reportlab==5.1.0
+Pillow==12.3.0

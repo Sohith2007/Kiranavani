@@ -1,0 +1,425 @@
+{
+  "version": 1,
+  "description": "45 acceptance scenarios: 15 each in Hindi, Telugu and English. Intent and entity expectations are compared against the deterministic rules interpreter. Products are resolved through the seeded catalogue, so matching is tested end to end.",
+  "scenarios": [
+    {
+      "id": "hi-01",
+      "language": "hi",
+      "text": "रमेश कुमार के बिल में दो किलो सोना मसूरी चावल और एक अमूल दूध",
+      "intent": "add_items",
+      "expect": {
+        "customer": "Ramesh Kumar",
+        "items": [
+          {"product": "Sona Masoori Rice (loose)", "quantity": "2", "unit": "kg"},
+          {"product": "Amul Taaza Milk 500 ml", "quantity": "1"}
+        ]
+      }
+    },
+    {
+      "id": "hi-02",
+      "language": "hi",
+      "text": "सुनीता के बिल में एक अमूल मक्खन और दो पारले जी बिस्किट",
+      "intent": "add_items",
+      "expect": {
+        "customer": "Sunita Devi",
+        "items": [
+          {"product": "Amul Butter 100 g", "quantity": "1"},
+          {"product": "Parle-G Biscuit 250 g", "quantity": "2"}
+        ]
+      }
+    },
+    {
+      "id": "hi-03",
+      "language": "hi",
+      "text": "सोना मसूरी चावल तीन किलो कर दो",
+      "intent": "update_quantity",
+      "draft_products": ["Sona Masoori Rice (loose)"],
+      "expect": {
+        "items": [
+          {"product": "Sona Masoori Rice (loose)", "quantity": "3", "unit": "kg"}
+        ]
+      }
+    },
+    {
+      "id": "hi-04",
+      "language": "hi",
+      "text": "अमूल दूध हटा दो",
+      "intent": "remove_item",
+      "draft_products": ["Amul Taaza Milk 500 ml"],
+      "expect": {
+        "items": [{"product": "Amul Taaza Milk 500 ml"}]
+      }
+    },
+    {
+      "id": "hi-05",
+      "language": "hi",
+      "text": "बिल रमेश यादव के नाम पर",
+      "intent": "set_customer",
+      "expect": {"customer": "Ramesh Yadav"}
+    },
+    {
+      "id": "hi-06",
+      "language": "hi",
+      "text": "पूरा cash मिला",
+      "intent": "set_payment",
+      "draft_products": ["Sona Masoori Rice (loose)"],
+      "expect": {"payment": {"method": "cash", "full_payment": true}}
+    },
+    {
+      "id": "hi-07",
+      "language": "hi",
+      "text": "बिल बनाओ",
+      "intent": "checkout",
+      "draft_products": ["Sona Masoori Rice (loose)"]
+    },
+    {
+      "id": "hi-08",
+      "language": "hi",
+      "text": "इमरान से चार सौ रुपये cash मिले",
+      "intent": "record_payment",
+      "expect": {"customer": "Imran Sheikh", "amount_paise": 40000, "method": "cash"}
+    },
+    {
+      "id": "hi-09",
+      "language": "hi",
+      "text": "रमेश कुमार का बाकी कितना है",
+      "intent": "query_balance",
+      "expect": {"customer": "Ramesh Kumar"}
+    },
+    {
+      "id": "hi-10",
+      "language": "hi",
+      "text": "फॉर्च्यून 1 लीटर कितना बचा है",
+      "intent": "query_stock",
+      "expect": {
+        "product": "Fortune Sunflower Oil 1 L",
+        "quantity": "1",
+        "unit": "litre"
+      }
+    },
+    {
+      "id": "hi-11",
+      "language": "hi",
+      "text": "कौन सा स्टॉक कम है",
+      "intent": "query_low_stock"
+    },
+    {
+      "id": "hi-12",
+      "language": "hi",
+      "text": "आज की बिक्री बताओ",
+      "intent": "query_today"
+    },
+    {
+      "id": "hi-13",
+      "language": "hi",
+      "text": "सोना मसूरी चावल का रेट 65 रुपये करो",
+      "intent": "change_price",
+      "expect": {
+        "product": "Sona Masoori Rice (loose)",
+        "price_paise": 6500
+      }
+    },
+    {
+      "id": "hi-14",
+      "language": "hi",
+      "text": "सोना मसूरी चावल का स्टॉक दस किलो आया",
+      "intent": "receive_stock",
+      "expect": {
+        "product": "Sona Masoori Rice (loose)",
+        "quantity": "10",
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "hi-15",
+      "language": "hi",
+      "text": "सोना मसूरी चावल का स्टॉक पांच किलो सेट करो",
+      "intent": "adjust_stock",
+      "expect": {
+        "product": "Sona Masoori Rice (loose)",
+        "quantity": "5",
+        "unit": "kg"
+      }
+    },
+
+    {
+      "id": "te-01",
+      "language": "te",
+      "text": "రమేష్ కుమార్ బిల్లులో రెండు కిలో సోనా మసూరి బియ్యం మరియు ఒక అమూల్ పాలు",
+      "intent": "add_items",
+      "expect": {
+        "customer": "Ramesh Kumar",
+        "items": [
+          {"product": "Sona Masoori Rice (loose)", "quantity": "2", "unit": "kg"},
+          {"product": "Amul Taaza Milk 500 ml", "quantity": "1"}
+        ]
+      }
+    },
+    {
+      "id": "te-02",
+      "language": "te",
+      "text": "సునీత బిల్లులో ఒక అమూల్ వెన్న మరియు రెండు పార్లే బిస్కెట్",
+      "intent": "add_items",
+      "expect": {
+        "customer": "Sunita Devi",
+        "items": [
+          {"product": "Amul Butter 100 g", "quantity": "1"},
+          {"product": "Parle-G Biscuit 250 g", "quantity": "2"}
+        ]
+      }
+    },
+    {
+      "id": "te-03",
+      "language": "te",
+      "text": "సోనా మసూరి బియ్యం మూడు కిలో మార్చు",
+      "intent": "update_quantity",
+      "draft_products": ["Sona Masoori Rice (loose)"],
+      "expect": {
+        "items": [
+          {"product": "Sona Masoori Rice (loose)", "quantity": "3", "unit": "kg"}
+        ]
+      }
+    },
+    {
+      "id": "te-04",
+      "language": "te",
+      "text": "అమూల్ పాలు తీసేయి",
+      "intent": "remove_item",
+      "draft_products": ["Amul Taaza Milk 500 ml"],
+      "expect": {
+        "items": [{"product": "Amul Taaza Milk 500 ml"}]
+      }
+    },
+    {
+      "id": "te-05",
+      "language": "te",
+      "text": "బిల్లు రమేష్ యాదవ్ పేరుతో",
+      "intent": "set_customer",
+      "expect": {"customer": "Ramesh Yadav"}
+    },
+    {
+      "id": "te-06",
+      "language": "te",
+      "text": "పూర్తి cash వచ్చింది",
+      "intent": "set_payment",
+      "draft_products": ["Sona Masoori Rice (loose)"],
+      "expect": {"payment": {"method": "cash", "full_payment": true}}
+    },
+    {
+      "id": "te-07",
+      "language": "te",
+      "text": "బిల్లు చేయి",
+      "intent": "checkout",
+      "draft_products": ["Sona Masoori Rice (loose)"]
+    },
+    {
+      "id": "te-08",
+      "language": "te",
+      "text": "ఇమ్రాన్ నుంచి నాలుగు వందల రూపాయలు cash వచ్చాయి",
+      "intent": "record_payment",
+      "expect": {"customer": "Imran Sheikh", "amount_paise": 40000, "method": "cash"}
+    },
+    {
+      "id": "te-09",
+      "language": "te",
+      "text": "రమేష్ కుమార్ బాకీ ఎంత",
+      "intent": "query_balance",
+      "expect": {"customer": "Ramesh Kumar"}
+    },
+    {
+      "id": "te-10",
+      "language": "te",
+      "text": "ఫార్చ్యూన్ 1 లీటర్ ఎంత మిగిలింది",
+      "intent": "query_stock",
+      "expect": {
+        "product": "Fortune Sunflower Oil 1 L",
+        "quantity": "1",
+        "unit": "litre"
+      }
+    },
+    {
+      "id": "te-11",
+      "language": "te",
+      "text": "స్టాక్ తక్కువ ఉన్న సరుకు ఏమిటి",
+      "intent": "query_low_stock"
+    },
+    {
+      "id": "te-12",
+      "language": "te",
+      "text": "ఈరోజు అమ్మకాలు చెప్పండి",
+      "intent": "query_today"
+    },
+    {
+      "id": "te-13",
+      "language": "te",
+      "text": "సోనా మసూరి బియ్యం ధర 65 రూపాయలు చేయి",
+      "intent": "change_price",
+      "expect": {
+        "product": "Sona Masoori Rice (loose)",
+        "price_paise": 6500
+      }
+    },
+    {
+      "id": "te-14",
+      "language": "te",
+      "text": "సోనా మసూరి బియ్యం స్టాక్ పది కిలో వచ్చింది",
+      "intent": "receive_stock",
+      "expect": {
+        "product": "Sona Masoori Rice (loose)",
+        "quantity": "10",
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "te-15",
+      "language": "te",
+      "text": "సోనా మసూరి బియ్యం స్టాక్ ఐదు కిలోలకు సెట్ చేయి",
+      "intent": "adjust_stock",
+      "expect": {
+        "product": "Sona Masoori Rice (loose)",
+        "quantity": "5",
+        "unit": "kg"
+      }
+    },
+
+    {
+      "id": "en-01",
+      "language": "en",
+      "text": "Add two kilos of Sona Masoori rice and one Amul milk to Ramesh Kumar's bill",
+      "intent": "add_items",
+      "expect": {
+        "customer": "Ramesh Kumar",
+        "items": [
+          {"product": "Sona Masoori Rice (loose)", "quantity": "2", "unit": "kg"},
+          {"product": "Amul Taaza Milk 500 ml", "quantity": "1"}
+        ]
+      }
+    },
+    {
+      "id": "en-02",
+      "language": "en",
+      "text": "Add one Amul butter and two Parle-G biscuits to Sunita's bill",
+      "intent": "add_items",
+      "expect": {
+        "customer": "Sunita Devi",
+        "items": [
+          {"product": "Amul Butter 100 g", "quantity": "1"},
+          {"product": "Parle-G Biscuit 250 g", "quantity": "2"}
+        ]
+      }
+    },
+    {
+      "id": "en-03",
+      "language": "en",
+      "text": "Change Sona Masoori rice to three kilos",
+      "intent": "update_quantity",
+      "draft_products": ["Sona Masoori Rice (loose)"],
+      "expect": {
+        "items": [
+          {"product": "Sona Masoori Rice (loose)", "quantity": "3", "unit": "kg"}
+        ]
+      }
+    },
+    {
+      "id": "en-04",
+      "language": "en",
+      "text": "Remove Amul milk",
+      "intent": "remove_item",
+      "draft_products": ["Amul Taaza Milk 500 ml"],
+      "expect": {
+        "items": [{"product": "Amul Taaza Milk 500 ml"}]
+      }
+    },
+    {
+      "id": "en-05",
+      "language": "en",
+      "text": "Bill for Ramesh Yadav",
+      "intent": "set_customer",
+      "expect": {"customer": "Ramesh Yadav"}
+    },
+    {
+      "id": "en-06",
+      "language": "en",
+      "text": "Full cash received",
+      "intent": "set_payment",
+      "draft_products": ["Sona Masoori Rice (loose)"],
+      "expect": {"payment": {"method": "cash", "full_payment": true}}
+    },
+    {
+      "id": "en-07",
+      "language": "en",
+      "text": "Checkout",
+      "intent": "checkout",
+      "draft_products": ["Sona Masoori Rice (loose)"]
+    },
+    {
+      "id": "en-08",
+      "language": "en",
+      "text": "Received four hundred rupees cash from Imran",
+      "intent": "record_payment",
+      "expect": {"customer": "Imran Sheikh", "amount_paise": 40000, "method": "cash"}
+    },
+    {
+      "id": "en-09",
+      "language": "en",
+      "text": "What is Ramesh Kumar's balance",
+      "intent": "query_balance",
+      "expect": {"customer": "Ramesh Kumar"}
+    },
+    {
+      "id": "en-10",
+      "language": "en",
+      "text": "How much Fortune 1 litre is left",
+      "intent": "query_stock",
+      "expect": {
+        "product": "Fortune Sunflower Oil 1 L",
+        "quantity": "1",
+        "unit": "litre"
+      }
+    },
+    {
+      "id": "en-11",
+      "language": "en",
+      "text": "Which items are low stock",
+      "intent": "query_low_stock"
+    },
+    {
+      "id": "en-12",
+      "language": "en",
+      "text": "Tell me today's sales",
+      "intent": "query_today"
+    },
+    {
+      "id": "en-13",
+      "language": "en",
+      "text": "Set Sona Masoori rice price to 65 rupees",
+      "intent": "change_price",
+      "expect": {
+        "product": "Sona Masoori Rice (loose)",
+        "price_paise": 6500
+      }
+    },
+    {
+      "id": "en-14",
+      "language": "en",
+      "text": "Ten kilos of Sona Masoori rice stock arrived",
+      "intent": "receive_stock",
+      "expect": {
+        "product": "Sona Masoori Rice (loose)",
+        "quantity": "10",
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "en-15",
+      "language": "en",
+      "text": "Set Sona Masoori rice stock to five kilos",
+      "intent": "adjust_stock",
+      "expect": {
+        "product": "Sona Masoori Rice (loose)",
+        "quantity": "5",
+        "unit": "kg"
+      }
+    }
+  ]
+}

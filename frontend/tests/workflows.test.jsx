@@ -1,0 +1,71 @@
+import React from 'react';
+import {afterEach,beforeEach,describe,it,expect,vi} from 'vitest';
+import {render,screen,waitFor,cleanup} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import Sell from '../src/screens/Sell.jsx';
+import Inventory from '../src/screens/Inventory.jsx';
+import Khata from '../src/screens/Khata.jsx';
+import {api,post,patch} from '../src/api.js';
+vi.mock('../src/api.js',async()=>({...await vi.importActual('../src/api.js'),api:vi.fn(),post:vi.fn(),patch:vi.fn()}));
+const product={id:1,name:'Sona Masoori Rice (loose)',selling_unit:'kg',price_paise:6200,stock_milli:120000,stock_label:'120 kg',aliases:['rice'],low_stock_threshold_milli:10000};
+const customer={id:1,name:'Ramesh Kumar',detail:'Main street',balance_paise:10000};
+const setup={shop:{name:'Test Shop'},services:{stt:false,tts:false},sample_turns:{en:[{label:'Start a bill',text:'Add two kilos of rice'}]}};
+let common;
+beforeEach(()=>{vi.clearAllMocks();sessionStorage.clear();localStorage.clear();common={setup,products:[product],customers:[customer],report:{sales_paise:0,sales_count:0,collections_paise:0,outstanding_paise:10000},language:'en',refresh:vi.fn().mockResolvedValue(),notify:vi.fn(),fail:vi.fn(),speak:vi.fn()};});
+afterEach(cleanup);
+describe('billing workflow',()=>{
+  it('accepts dictated text and saves only after explicit confirmation',async()=>{
+    const user=userEvent.setup();
+    const conversation={id:'c1',language:'en',state:'idle',last_reply:'Ready',draft:null};
+    const draft={status:'open',items:[{id:1,product_id:1,name:product.name,qty_label:'2 kg',unit_price_paise:6200,line_total_paise:12400}],subtotal_paise:12400};
+    const proposal={id:'p1',version:1,kind:'sale',status:'pending',summary:'Receive INR 124 cash'};
+    post.mockImplementation(async(path,body)=>{
+      if(path==='/conversations')return conversation;
+      if(path.endsWith('/turns'))return {conversation_id:'c1',state:'awaiting_confirmation',reply_text:'Please confirm',draft,proposal};
+      if(path.endsWith('/confirm'))return {kind:'sale',sale_id:1,status:'committed',subtotal_paise:12400,paid_paise:12400,credit_paise:0,message:'Saved'};
+      throw new Error(path);
+    });
+    api.mockResolvedValue({...conversation,state:'committed',draft:{...draft,status:'committed'}});
+    render(<Sell {...common}/>);
+    await screen.findByText('Ready');
+    expect(screen.getByRole('button',{name:'Start recording'}).disabled).toBe(true);
+    await user.type(screen.getByLabelText(/Your command/),'Add two kilos of rice');
+    await user.click(screen.getByRole('button',{name:'Send',exact:true}));
+    const confirm=await screen.findByRole('button',{name:'Confirm & save'});
+    expect(post.mock.calls.filter(([path])=>path.endsWith('/confirm'))).toHaveLength(0);
+    await user.dblClick(confirm);
+    await screen.findByText(/Bill #1 saved/);
+    expect(post.mock.calls.filter(([path])=>path.endsWith('/confirm'))).toHaveLength(1);
+    expect(localStorage.getItem('kv-confirm-p1')).toBeTruthy();
+    expect(common.fail).not.toHaveBeenCalled();
+  });
+  it('recovers a confirmation result after a lost response',async()=>{
+    const user=userEvent.setup();const proposal={id:'lost-p',kind:'sale',version:1,status:'pending',summary:'Cash bill'};
+    const conversation={id:'c',language:'en',proposal,draft:{items:[],subtotal_paise:5000},last_reply:'Review'};
+    post.mockImplementation(async(path)=>{if(path==='/conversations')return conversation;throw new TypeError('Failed to fetch');});
+    api.mockImplementation(async(path)=>path.startsWith('/confirmations/')?{kind:'sale',sale_id:9,subtotal_paise:5000,message:'Recovered'}:{...conversation,proposal:null});
+    render(<Sell {...common}/>);
+    await user.click(await screen.findByRole('button',{name:'Confirm & save'}));
+    await screen.findByText(/Bill #9 saved/);
+    expect(common.fail).not.toHaveBeenCalled();
+    expect(api.mock.calls.some(([path])=>path.startsWith('/confirmations/'))).toBe(true);
+  });
+});
+it('inventory can submit zero as counted stock',async()=>{
+  HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
+  post.mockResolvedValue({});const user=userEvent.setup();render(<Inventory {...common}/>);
+  await user.click(screen.getByRole('button',{name:'Stock',exact:true}));
+  await user.selectOptions(screen.getByLabelText('Stock action'),'set');
+  await user.type(screen.getByLabelText('Quantity (kg)'),'0');
+  await user.click(screen.getByRole('button',{name:'Save changes'}));
+  await waitFor(()=>expect(post).toHaveBeenCalledWith('/products/1/stock',{qty_milli:0,mode:'set',note:''}));
+});
+it('khata records a collection with a persistent retry key',async()=>{
+  HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
+  api.mockResolvedValue({customer,entries:[]});post.mockResolvedValue({});const user=userEvent.setup();render(<Khata {...common}/>);
+  await user.click(screen.getByRole('button',{name:/Ramesh Kumar/}));
+  await user.click(await screen.findByRole('button',{name:'Record payment'}));
+  await user.type(screen.getByLabelText('Amount received (₹)'),'25.50');
+  await user.click(screen.getByRole('button',{name:'Confirm payment received'}));
+  await waitFor(()=>expect(post).toHaveBeenCalledWith('/customers/1/payments',expect.objectContaining({amount_paise:2550,method:'cash',idempotency_key:expect.any(String)})));
+});
